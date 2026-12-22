@@ -96,11 +96,13 @@ export DEBIAN_FRONTEND=noninteractive
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 source /etc/update-shutdown.conf
 HOSTNAME=$(hostname)
+STATE_DIR="/var/lib/update-shutdown"
+STATE_FILE="${STATE_DIR}/state"
 
-tail_text() { printf '%s\n' "\$1" | tail -n 25; }
+tail_text() { printf '%s\n' "1" | tail -n 25; }
 
 notify() {
-    local key="\$1" subject="\$2" body="\$3"
+    local key="$1" subject="$2" body="$3"
     # Dedup: notifica solo se la chiave di stato e' cambiata
     if [[ "$NOTIFY_DEDUP" == true ]]; then
         mkdir -p "$STATE_DIR" 2>/dev/null
@@ -148,7 +150,7 @@ if [[ $upgrade_rc -ne 0 ]]; then
 fi
 
 audit_out=$(dpkg --audit 2>&1)
-if [[ -n "$audit_out" ]]; then
+if [[ $audit_rc -ne 0 ]]; then
     notify "fail_dpkg" "Aggiornamento incompleto (dpkg)" \
         "Pacchetti inconsistenti su ${HOSTNAME}.\n\n$(tail_text "$audit_out")"
     exit 1
@@ -168,7 +170,7 @@ source /etc/update-shutdown.conf
 HOSTNAME=$(hostname)
 
 notify() {
-    local subject="\$1" body="\$2"
+    local subject="1" body="2"
     if [[ "$USE_NTFY" == true ]]; then
         curl -s -o /dev/null -X POST \
             -H "Title: ${subject}" -H "Priority: ${NOTIFY_PRIORITY}" \
@@ -451,5 +453,5 @@ case "${1:-help}" in
     status)       do_status ;;
     version)      echo "${SCRIPT_VERSION}" ;;
     help|--help|-h) usage ;;
-    *) echo "Comando sconosciuto: \$1"; usage; exit 1 ;;
+    *) echo "Comando sconosciuto: 1"; usage; exit 1 ;;
 esac
