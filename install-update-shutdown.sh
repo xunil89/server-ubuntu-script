@@ -13,7 +13,7 @@ set -euo pipefail
 
 # --- METADATI (aggiorna SCRIPT_VERSION a ogni rilascio) ---
 SCRIPT_NAME="install-update-shutdown.sh"
-SCRIPT_VERSION="2.0.2"
+SCRIPT_VERSION="2.0.3"
 SCRIPT_REPO_OWNER="xunil89"
 SCRIPT_REPO_NAME="server-ubuntu-script"
 SCRIPT_BRANCH="install-update-shutdown"
@@ -99,7 +99,7 @@ HOSTNAME=$(hostname)
 STATE_DIR="/var/lib/update-shutdown"
 STATE_FILE="${STATE_DIR}/state"
 
-tail_text() { printf '%s\n' "1" | tail -n 25; }
+tail_text() { printf '%s\n' "$1" | tail -n 25; }
 
 notify() {
     local key="$1" subject="$2" body="$3"
@@ -150,6 +150,7 @@ if [[ $upgrade_rc -ne 0 ]]; then
 fi
 
 audit_out=$(dpkg --audit 2>&1)
+audit_rc=$?
 if [[ $audit_rc -ne 0 ]]; then
     notify "fail_dpkg" "Aggiornamento incompleto (dpkg)" \
         "Pacchetti inconsistenti su ${HOSTNAME}.\n\n$(tail_text "$audit_out")"
